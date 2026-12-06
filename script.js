@@ -543,6 +543,14 @@ canvas.addEventListener("pointerdown", event => {
     movePlayerFromPointer(event);
   }
 });
+canvas.addEventListener("contextmenu", event => {
+  event.preventDefault();
+});
+
+canvas.addEventListener("pointercancel", () => {
+  keys.left = false;
+  keys.right = false;
+});
 
 canvas.addEventListener("pointermove", event => {
   if (

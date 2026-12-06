@@ -313,3 +313,14 @@ body {
 .brand span {
   text-shadow: 0 0 12px #ff9b4d;
 }
+button {
+  transition: all 0.25s ease;
+}
+
+button:hover {
+  box-shadow: 0 0 18px #ffb65c88;
+}
+
+button:active {
+  transform: scale(0.94);
+}

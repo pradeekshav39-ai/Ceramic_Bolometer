@@ -96,10 +96,13 @@ function resetLives() {
   lives = GAME_CONFIG.startingLives;
   updateHUD();
 }
+function formatTime(seconds) {
+  return String(Math.max(0, seconds)).padStart(2, "0");
+}
 function updateHUD() {
   levelDisplay.textContent = level + 1;
   scoreDisplay.textContent = score;
-  timeDisplay.textContent = timeLeft;
+  timeDisplay.textContent = formatTime(timeLeft);
   livesDisplay.textContent = lives;
 
   const target = currentLevel().target;

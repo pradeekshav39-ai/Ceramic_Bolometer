@@ -227,6 +227,8 @@ function spawnParticle() {
     radius: isCold ? 9 : 11,
     speed: currentLevel().speed + Math.random() * 1.2,
     type: isCold ? "cold" : "heat"
+    rotation: Math.random() * Math.PI * 2,
+pulse: Math.random() * 5
   });
 }
 

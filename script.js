@@ -37,6 +37,13 @@ const levels = [
     time: 70
   }
 ];
+const GAME_CONFIG = {
+  width: 900,
+  height: 520,
+  startingLives: 3,
+  playerStartX: 450,
+  playerStartY: 455
+};
 
 let level = 0;
 let score = 0;

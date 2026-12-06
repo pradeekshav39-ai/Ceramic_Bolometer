@@ -324,3 +324,12 @@ button:hover {
 button:active {
   transform: scale(0.94);
 }
+.game-panel {
+  box-shadow:
+    0 0 20px #2a8cb955,
+    inset 0 0 20px #2a8cb922;
+}
+
+canvas {
+  background: #091c2b;
+}

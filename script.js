@@ -92,7 +92,10 @@ function createStars() {
 function currentLevel() {
   return levels[level];
 }
-
+function resetLives() {
+  lives = GAME_CONFIG.startingLives;
+  updateHUD();
+}
 function updateHUD() {
   levelDisplay.textContent = level + 1;
   scoreDisplay.textContent = score;

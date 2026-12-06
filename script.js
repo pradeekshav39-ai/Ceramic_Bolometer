@@ -227,6 +227,12 @@ function playTone(frequency, duration = 0.09) {
     console.log("Audio unavailable");
   }
 }
+function toggleSound() {
+  soundOn = !soundOn;
+
+  document.getElementById("soundButton").textContent =
+    soundOn ? "♫ SOUND ON" : "♫ SOUND OFF";
+}
 
 function spawnParticle() {
   const isCold = Math.random() < 0.28;

@@ -301,3 +301,8 @@ footer {
     padding: 16px;
   }
 }
+body {
+  background:
+    radial-gradient(circle at 50% 10%, #244d68, transparent 50%),
+    linear-gradient(135deg, #091521, #102b40);
+}

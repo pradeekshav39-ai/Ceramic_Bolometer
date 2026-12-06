@@ -47,6 +47,7 @@ const GAME_CONFIG = {
 
 let level = 0;
 let score = 0;
+let scoreMultiplier = 1;
 let lives = 3;
 let timeLeft = 60;
 
@@ -398,7 +399,7 @@ function update(delta) {
 
     if (touching) {
       if (p.type === "heat") {
-        score += 10;
+        score += 10 * scoreMultiplier;
         playTone(620);
       } else {
         lives--;

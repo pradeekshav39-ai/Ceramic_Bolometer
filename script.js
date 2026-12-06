@@ -44,6 +44,9 @@ const GAME_CONFIG = {
   playerStartX: 450,
   playerStartY: 455
 };
+function getLevelName() {
+  return levels[level]?.name || "Mission Complete";
+}
 
 let level = 0;
 let score = 0;
@@ -108,7 +111,7 @@ function updateHUD() {
   const target = currentLevel().target;
 
   missionText.textContent =
-    `${currentLevel().name}: Collect ${target} energy points.`;
+    `${getLevelName()}: Collect ${target} energy points.`;
 
   progressBar.style.width =
     Math.min(100, (score / target) * 100) + "%";

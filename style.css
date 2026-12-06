@@ -333,3 +333,21 @@ button:active {
 canvas {
   background: #091c2b;
 }
+@media (max-width: 400px) {
+  .brand {
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  .stat strong {
+    font-size: 15px;
+  }
+
+  .instructions {
+    font-size: 10px;
+  }
+
+  .controls {
+    gap: 6px;
+  }
+}

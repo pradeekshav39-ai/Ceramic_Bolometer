@@ -55,7 +55,7 @@ let player = {
   y: 455,
   width: 100,
   height: 28,
-  speed: 7
+  speed: 7.5
 };
 
 let particles = [];

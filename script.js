@@ -15,28 +15,11 @@ const missionText = document.getElementById("missionText");
 const progressBar = document.getElementById("progressBar");
 
 const levels = [
-  {
-    name: "Basic Calibration",
-    target: 60,
-    speed: 2.1,
-    spawn: 85,
-    time: 60
-  },
-  {
-    name: "Thermal Detection",
-    target: 100,
-    speed: 2.8,
-    spawn: 65,
-    time: 65
-  },
-  {
-    name: "Advanced Sensor Lab",
-    target: 140,
-    speed: 3.5,
-    spawn: 48,
-    time: 70
-  }
+  { name: "Basic Calibration", target: 60, speed: 2.1, spawn: 85, time: 60 },
+  { name: "Thermal Detection", target: 100, speed: 2.8, spawn: 65, time: 65 },
+  { name: "Advanced Sensor Lab", target: 140, speed: 3.5, spawn: 48, time: 70 }
 ];
+
 const GAME_CONFIG = {
   width: 900,
   height: 520,
@@ -44,15 +27,12 @@ const GAME_CONFIG = {
   playerStartX: 450,
   playerStartY: 455
 };
-function getLevelName() {
-  return levels[level]?.name || "Mission Complete";
-}
 
 let level = 0;
 let score = 0;
-let scoreMultiplier = 1;
 let lives = 3;
 let timeLeft = 60;
+let scoreMultiplier = 1;
 
 let player = {
   x: 450,
@@ -69,16 +49,26 @@ let running = false;
 let paused = false;
 let gameStarted = false;
 let soundOn = true;
+
 let lastTime = 0;
 let spawnCounter = 0;
 let timerAccumulator = 0;
 let animationId = null;
 let audioContext = null;
 
-const keys = {
-  left: false,
-  right: false
-};
+const keys = { left: false, right: false };
+
+function currentLevel() {
+  return levels[level];
+}
+
+function getLevelName() {
+  return levels[level]?.name || "Mission Complete";
+}
+
+function formatTime(seconds) {
+  return String(Math.max(0, seconds)).padStart(2, "0");
+}
 
 function createStars() {
   stars = [];
@@ -92,29 +82,19 @@ function createStars() {
   }
 }
 
-function currentLevel() {
-  return levels[level];
-}
-function resetLives() {
-  lives = GAME_CONFIG.startingLives;
-  updateHUD();
-}
-function formatTime(seconds) {
-  return String(Math.max(0, seconds)).padStart(2, "0");
-}
 function updateHUD() {
   levelDisplay.textContent = level + 1;
   scoreDisplay.textContent = score;
   timeDisplay.textContent = formatTime(timeLeft);
   livesDisplay.textContent = lives;
 
-  const target = currentLevel().target;
+  if (level < levels.length) {
+    missionText.textContent =
+      `${getLevelName()}: Collect ${currentLevel().target} energy points.`;
 
-  missionText.textContent =
-    `${getLevelName()}: Collect ${target} energy points.`;
-
-  progressBar.style.width =
-    Math.min(100, (score / target) * 100) + "%";
+    progressBar.style.width =
+      Math.min(100, (score / currentLevel().target) * 100) + "%";
+  }
 }
 
 function showOverlay(title, message, buttonText) {
@@ -128,67 +108,6 @@ function hideOverlay() {
   overlay.classList.add("hidden");
 }
 
-function startMission() {
-  if (!gameStarted) {
-    gameStarted = true;
-    level = 0;
-    score = 0;
-    lives = 3;
-    loadLevel();
-    return;
-  }
-
-  if (paused) {
-    paused = false;
-    hideOverlay();
-    lastTime = performance.now();
-    return;
-  }
-
-  if (!running) {
-    if (level >= levels.length) {
-      level = 0;
-      score = 0;
-      lives = 3;
-    }
-
-    loadLevel();
-  }
-}
-
-function loadLevel() {
-  const data = currentLevel();
-
-  particles = [];
-  player.x = 450;
-  timeLeft = data.time;
-  spawnCounter = 0;
-  timerAccumulator = 0;
-  paused = false;
-  running = true;
-
-  updateHUD();
-  hideOverlay();
-
-  lastTime = performance.now();
-
-  if (!animationId) {
-    animationId = requestAnimationFrame(gameLoop);
-  }
-}
-
-function pauseGame() {
-  if (!running) return;
-
-  paused = true;
-
-  showOverlay(
-    "MISSION PAUSED",
-    "Your thermal detection mission is on hold.",
-    "RESUME"
-  );
-}
-
 function playTone(frequency, duration = 0.09) {
   if (!soundOn) return;
 
@@ -198,13 +117,9 @@ function playTone(frequency, duration = 0.09) {
 
     if (!AudioContextClass) return;
 
-    if (!audioContext) {
-      audioContext = new AudioContextClass();
-    }
+    if (!audioContext) audioContext = new AudioContextClass();
 
-    if (audioContext.state === "suspended") {
-      audioContext.resume();
-    }
+    if (audioContext.state === "suspended") audioContext.resume();
 
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
@@ -227,11 +142,19 @@ function playTone(frequency, duration = 0.09) {
     console.log("Audio unavailable");
   }
 }
+
 function toggleSound() {
   soundOn = !soundOn;
 
   document.getElementById("soundButton").textContent =
     soundOn ? "♫ SOUND ON" : "♫ SOUND OFF";
+
+  if (soundOn) playTone(600);
+}
+
+function resetLives() {
+  lives = GAME_CONFIG.startingLives;
+  updateHUD();
 }
 
 function spawnParticle() {
@@ -242,9 +165,9 @@ function spawnParticle() {
     y: -15,
     radius: isCold ? 9 : 11,
     speed: currentLevel().speed + Math.random() * 1.2,
-    type: isCold ? "cold" : "heat"
+    type: isCold ? "cold" : "heat",
     rotation: Math.random() * Math.PI * 2,
-pulse: Math.random() * 5
+    pulse: Math.random() * 5
   });
 }
 
@@ -257,7 +180,6 @@ function drawBackground() {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 900, 520);
 
-  // Laboratory grid
   ctx.strokeStyle = "rgba(87,155,190,0.12)";
   ctx.lineWidth = 1;
 
@@ -275,13 +197,11 @@ function drawBackground() {
     ctx.stroke();
   }
 
-  // Stars
   stars.forEach(star => {
     ctx.fillStyle = "rgba(160,210,240,0.5)";
     ctx.fillRect(star.x, star.y, star.size, star.size);
   });
 
-  // Thermal source
   ctx.beginPath();
   ctx.arc(450, 35, 28 + Math.sin(frame * 0.05) * 3, 0, Math.PI * 2);
   ctx.fillStyle = "#ff914d";
@@ -299,7 +219,6 @@ function drawBackground() {
 function drawPlayer() {
   ctx.save();
 
-  // Sensor glow
   ctx.shadowColor = "#ffad56";
   ctx.shadowBlur = 22;
 
@@ -313,19 +232,11 @@ function drawPlayer() {
   gradient.addColorStop(1, "#a74f3c");
 
   ctx.fillStyle = gradient;
-
   ctx.beginPath();
-  ctx.roundRect(
-    player.x - 50,
-    player.y,
-    player.width,
-    player.height,
-    12
-  );
+  ctx.roundRect(player.x - 50, player.y, 100, 28, 12);
   ctx.fill();
 
   ctx.shadowBlur = 0;
-
   ctx.strokeStyle = "#fff0bd";
   ctx.lineWidth = 2;
   ctx.stroke();
@@ -344,36 +255,30 @@ function drawPlayer() {
 }
 
 function drawParticles() {
-  particles.forEach(particle => {
+  particles.forEach(p => {
     ctx.save();
 
-    const isHeat = particle.type === "heat";
+    p.rotation += 0.01;
+
+    const isHeat = p.type === "heat";
+
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
 
     ctx.shadowColor = isHeat ? "#ff7b35" : "#48c9ff";
     ctx.shadowBlur = 20;
 
     ctx.beginPath();
-    ctx.arc(
-      particle.x,
-      particle.y,
-      particle.radius,
-      0,
-      Math.PI * 2
-    );
+    ctx.arc(0, 0, p.radius + Math.sin(frame * 0.1 + p.pulse), 0, Math.PI * 2);
 
     ctx.fillStyle = isHeat ? "#ff994c" : "#52caff";
     ctx.fill();
 
     ctx.shadowBlur = 0;
-
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 10px Arial";
     ctx.textAlign = "center";
-    ctx.fillText(
-      isHeat ? "+" : "−",
-      particle.x,
-      particle.y + 3
-    );
+    ctx.fillText(isHeat ? "+" : "−", 0, 3);
 
     ctx.restore();
   });
@@ -395,9 +300,9 @@ function update(delta) {
 
   player.x = Math.max(55, Math.min(845, player.x));
 
-  spawnCounter += step;
+  spawnCounter += delta;
 
-  if (spawnCounter >= currentLevel().spawn / 16.67) {
+  if (spawnCounter >= currentLevel().spawn) {
     spawnParticle();
     spawnCounter = 0;
   }
@@ -430,89 +335,153 @@ function update(delta) {
       }
 
       if (lives <= 0) {
-        endGame(false);
+        endGame();
         return;
       }
 
       continue;
     }
 
-    if (p.y > 540) {
-      particles.splice(i, 1);
-    }
+    if (p.y > 540) particles.splice(i, 1);
   }
 
   timerAccumulator += delta;
 
   if (timerAccumulator >= 1000) {
-    timeLeft--;
-    timerAccumulator -= 1000;
+    const elapsedSeconds = Math.floor(timerAccumulator / 1000);
+    timeLeft -= elapsedSeconds;
+    timerAccumulator %= 1000;
+
     updateHUD();
 
-    if (timeLeft <= 0) {
-      endGame(false);
-    }
+    if (timeLeft <= 0) endGame();
   }
+}
+
+function stopMovement() {
+  keys.left = false;
+  keys.right = false;
+}
+
+function loadLevel() {
+  const data = currentLevel();
+
+  particles = [];
+  player.x = GAME_CONFIG.playerStartX;
+  player.y = GAME_CONFIG.playerStartY;
+
+  timeLeft = data.time;
+  spawnCounter = 0;
+  timerAccumulator = 0;
+
+  paused = false;
+  running = true;
+
+  stopMovement();
+  updateHUD();
+  hideOverlay();
+
+  lastTime = performance.now();
+}
+
+function startMission() {
+  if (paused && running) {
+    paused = false;
+    hideOverlay();
+    stopMovement();
+    lastTime = performance.now();
+    return;
+  }
+
+  if (!gameStarted) {
+    gameStarted = true;
+    level = 0;
+    score = 0;
+    lives = GAME_CONFIG.startingLives;
+    scoreMultiplier = 1;
+  } else if (!running && level >= levels.length) {
+    level = 0;
+    score = 0;
+    lives = GAME_CONFIG.startingLives;
+    scoreMultiplier = 1;
+  }
+
+  if (!running) {
+    loadLevel();
+    mainButton.onclick = startMission;
+  }
+}
+
+function pauseGame() {
+  if (!running || paused) return;
+
+  paused = true;
+  stopMovement();
+
+  showOverlay(
+    "MISSION PAUSED",
+    "Your thermal detection mission is on hold.",
+    "RESUME"
+  );
 }
 
 function completeLevel() {
   running = false;
+  stopMovement();
   playTone(850, 0.25);
 
   if (level < levels.length - 1) {
     showOverlay(
       "LEVEL COMPLETE!",
-      `${currentLevel().name} completed! Your score is ${score}. Get ready for the next thermal challenge.`,
+      `${currentLevel().name} completed! Your score is ${score}.`,
       "NEXT LEVEL"
     );
 
     mainButton.onclick = () => {
       level++;
-      mainButton.onclick = startMission;
       loadLevel();
+      mainButton.onclick = startMission;
     };
   } else {
-    level = levels.length;
-
-    localStorage.setItem(
-      "ceramicBolometerBest",
-      Math.max(
-        score,
-        Number(localStorage.getItem("ceramicBolometerBest") || 0)
-      )
+    const best = Math.max(
+      score,
+      Number(localStorage.getItem("ceramicBolometerBest") || 0)
     );
+
+    localStorage.setItem("ceramicBolometerBest", best);
+
+    level = levels.length;
 
     showOverlay(
       "MISSION ACCOMPLISHED!",
-      `Congratulations! You completed all 3 levels. Final score: ${score}. Best score: ${localStorage.getItem("ceramicBolometerBest")}.`,
+      `You completed all three levels! Final score: ${score}. Best score: ${best}.`,
       "PLAY AGAIN"
     );
 
     mainButton.onclick = () => {
-      mainButton.onclick = startMission;
       gameStarted = false;
+      mainButton.onclick = startMission;
       startMission();
     };
   }
 }
 
-function endGame(won) {
+function endGame() {
   running = false;
+  stopMovement();
 
   showOverlay(
-    won ? "MISSION COMPLETE" : "MISSION FAILED",
-    won
-      ? "Excellent thermal detection!"
-      : "Your mission ended. Try again and collect more thermal energy.",
+    "MISSION FAILED",
+    "Your mission ended. Try again and collect more thermal energy.",
     "RESTART"
   );
 
   mainButton.onclick = () => {
-    mainButton.onclick = startMission;
     gameStarted = false;
     level = 0;
     score = 0;
-    lives = 3;
+    lives = GAME_CONFIG.startingLives;
+    mainButton.onclick = startMission;
     startMission();
   };
 }
@@ -520,15 +489,12 @@ function endGame(won) {
 function gameLoop(timestamp) {
   if (!lastTime) lastTime = timestamp;
 
-  const delta = timestamp - lastTime;
+  const delta = Math.min(timestamp - lastTime, 100);
   lastTime = timestamp;
 
   frame++;
 
-  if (!paused) {
-    update(delta);
-  }
-
+  update(delta);
   drawScene();
 
   animationId = requestAnimationFrame(gameLoop);
@@ -537,9 +503,9 @@ function gameLoop(timestamp) {
 function movePlayerFromPointer(event) {
   const rect = canvas.getBoundingClientRect();
 
-  const scaleX = canvas.width / rect.width;
+  player.x =
+    (event.clientX - rect.left) * (canvas.width / rect.width);
 
-  player.x = (event.clientX - rect.left) * scaleX;
   player.x = Math.max(55, Math.min(845, player.x));
 }
 
@@ -549,30 +515,25 @@ canvas.addEventListener("pointerdown", event => {
     movePlayerFromPointer(event);
   }
 });
-canvas.addEventListener("contextmenu", event => {
-  event.preventDefault();
-});
-
-canvas.addEventListener("pointercancel", () => {
-  keys.left = false;
-  keys.right = false;
-});
 
 canvas.addEventListener("pointermove", event => {
   if (
     running &&
     !paused &&
-    event.pointerType !== "mouse" ||
-    (running && !paused && event.buttons === 1)
+    (event.pointerType !== "mouse" || event.buttons === 1)
   ) {
     movePlayerFromPointer(event);
   }
 });
 
+canvas.addEventListener("contextmenu", event => {
+  event.preventDefault();
+});
+
+canvas.addEventListener("pointercancel", stopMovement);
+
 document.addEventListener("keydown", event => {
-  if (
-    ["ArrowLeft", "ArrowRight", " "].includes(event.key)
-  ) {
+  if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) {
     event.preventDefault();
   }
 
@@ -584,9 +545,7 @@ document.addEventListener("keydown", event => {
     keys.right = true;
   }
 
-  if (event.key === "Escape") {
-    pauseGame();
-  }
+  if (event.key === "Escape") pauseGame();
 });
 
 document.addEventListener("keyup", event => {
@@ -604,10 +563,14 @@ function holdButton(buttonId, direction) {
 
   button.addEventListener("pointerdown", event => {
     event.preventDefault();
-    keys[direction] = true;
+
+    if (running && !paused) {
+      keys[direction] = true;
+      button.setPointerCapture(event.pointerId);
+    }
   });
 
-  ["pointerup", "pointerleave", "pointercancel"].forEach(type => {
+  ["pointerup", "pointerleave", "pointercancel", "lostpointercapture"].forEach(type => {
     button.addEventListener(type, () => {
       keys[direction] = false;
     });
@@ -626,14 +589,11 @@ document.getElementById("pauseButton").addEventListener(
 
 document.getElementById("soundButton").addEventListener(
   "click",
-  () => {
-    soundOn = !soundOn;
-
-    document.getElementById("soundButton").textContent =
-      soundOn ? "♫ SOUND ON" : "♫ SOUND OFF";
-  }
+  toggleSound
 );
 
 createStars();
 drawScene();
 updateHUD();
+
+animationId = requestAnimationFrame(gameLoop);

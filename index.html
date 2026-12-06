@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ceramic Bolometer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">CERAMIC <span>BOLOMETER</span></div>
+    <div class="subtitle">Thermal Detection Laboratory</div>
+  </header>
+
+  <main class="game-container">
+
+    <section class="hud">
+      <div class="stat">
+        <small>LEVEL</small>
+        <strong id="levelDisplay">1</strong>
+      </div>
+      <div class="stat">
+        <small>SCORE</small>
+        <strong id="scoreDisplay">0</strong>
+      </div>
+      <div class="stat">
+        <small>TIME</small>
+        <strong id="timeDisplay">60</strong>
+      </div>
+      <div class="stat">
+        <small>LIVES</small>
+        <strong id="livesDisplay">3</strong>
+      </div>
+    </section>
+
+    <section class="game-panel">
+      <canvas id="gameCanvas" width="900" height="520">
+        Your browser does not support canvas.
+      </canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <div class="sensor-icon">◉</div>
+          <h1 id="overlayTitle">CERAMIC BOLOMETER</h1>
+          <p id="overlayText">
+            Collect thermal energy and avoid cold interference.
+            Calibrate your ceramic sensor to complete each mission!
+          </p>
+          <button id="mainButton">START MISSION</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="mission-info">
+      <div>
+        <h3>MISSION OBJECTIVE</h3>
+        <p id="missionText">Collect 6 thermal energy units.</p>
+      </div>
+      <div class="progress-area">
+        <span>ENERGY</span>
+        <div class="progress-track">
+          <div id="progressBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="keyboard-controls">
+        <button id="leftButton" aria-label="Move left">◀</button>
+        <button id="rightButton" aria-label="Move right">▶</button>
+      </div>
+      <button id="pauseButton">Ⅱ PAUSE</button>
+      <button id="soundButton">♫ SOUND ON</button>
+    </section>
+
+    <p class="instructions">
+      Laptop: Use ← → or A / D keys.
+      Mobile: Drag the sensor or use the arrow buttons.
+    </p>
+
+  </main>
+
+  <footer>
+    CERAMIC BOLOMETER · SCIENCE PUZZLE GAME
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

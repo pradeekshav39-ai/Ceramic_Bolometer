@@ -306,3 +306,10 @@ body {
     radial-gradient(circle at 50% 10%, #244d68, transparent 50%),
     linear-gradient(135deg, #091521, #102b40);
 }
+.brand {
+  text-shadow: 0 0 15px #ffb65c88;
+}
+
+.brand span {
+  text-shadow: 0 0 12px #ff9b4d;
+}
